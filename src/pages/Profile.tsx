@@ -1,6 +1,8 @@
+import { ProfilePortrait } from "@/components/profile/PersonnelProfileCard";
+import { usePersonnelPortrait } from "@/components/profile/usePersonnelPortrait";
 import { enterpriseProfileOverlay } from "@/lib/enterpriseProfileOverlay";
 import { useEffect, useMemo, useState } from "react";
-import { KeyRound, LogOut, RefreshCw, ShieldCheck, Truck, UserRound, WalletCards } from "lucide-react";
+import { KeyRound, LogOut, RefreshCw, ShieldCheck, Truck, WalletCards } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../integrations/supabase/client";
 import { useAppState } from "../hooks/useAppState";
@@ -110,6 +112,7 @@ export default function Profile() {
   const profile = snapshot.profile || {};
   const canonical = snapshot.canonical || {};
   const counts = snapshot.counts || {};
+  const portrait = usePersonnelPortrait(supabase, String(canonical.email || identity.email || canonical.worker_code || ""));
 
   const displayName = useMemo(
     () => value(canonical.display_name, identity.display_name, workforce.display_name, workforce.full_name, workforce.name, profile.full_name, identity.worker_code),
@@ -135,9 +138,7 @@ export default function Profile() {
           <div className="bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 p-6 text-white sm:p-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
-                <div className="grid h-16 w-16 place-items-center rounded-3xl bg-white/10 ring-1 ring-white/20">
-                  <UserRound className="h-8 w-8" />
-                </div>
+                <ProfilePortrait name={String(displayName)} portrait={portrait} className="h-36 w-24 sm:h-48 sm:w-32" />
                 <div>
                   <p className="text-xs font-black uppercase tracking-[0.3em] text-cyan-300">BRITIUM EXPRESS</p>
                   <h1 className="mt-2 text-3xl font-black">{displayName}</h1>

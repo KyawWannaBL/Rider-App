@@ -1,3 +1,5 @@
+import { ProfilePortrait } from "@/components/profile/PersonnelProfileCard";
+import { usePersonnelPortrait } from "@/components/profile/usePersonnelPortrait";
 import { enterpriseProfileOverlay } from "@/lib/enterpriseProfileOverlay";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -36,6 +38,7 @@ export function ProfileDrawer({ open, onClose }: ProfileDrawerProps) {
   const workforce=profile?.workforce||{};
   const name=text(canonical.display_name,workforce.display_name,workforce.full_name,canonical.username);
   const role=text(canonical.role,workforce.role,workforce.role_type).toUpperCase();
+  const portrait = usePersonnelPortrait(supabase, open ? String(canonical.email || workforce.email || canonical.worker_code || "") : "");
 
   return <AnimatePresence>{open&&<>
     <motion.div className="fixed inset-0 z-50 bg-black/60" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={onClose}/>
@@ -52,7 +55,7 @@ export function ProfileDrawer({ open, onClose }: ProfileDrawerProps) {
 
       <div className="space-y-4 px-5 py-5">
         <div className="flex items-center gap-4 rounded-3xl bg-white/5 p-4">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-amber-400/10 text-xl font-black text-amber-300">{name.charAt(0).toUpperCase()}</div>
+          <ProfilePortrait name={name} portrait={portrait} className="h-20 w-16" />
           <div className="min-w-0"><p className="truncate text-lg font-black">{name}</p><p className="mt-1 text-xs font-black uppercase tracking-wider text-cyan-300">{role}</p></div>
         </div>
 
