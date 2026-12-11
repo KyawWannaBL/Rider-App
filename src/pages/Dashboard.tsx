@@ -20,6 +20,8 @@ import {
   Search,
   ShieldAlert,
 } from "lucide-react";
+import FieldSettlementPanel from "@/components/finance/FieldSettlementPanel";
+import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "react-router-dom";
 import { supabase } from "../integrations/supabase/client";
 import { useAppState } from "../hooks/useAppState";
@@ -30,14 +32,12 @@ function money(value:any){ return Number(value||0).toLocaleString()+" MMK"; }
 
 export default function Dashboard() {
   const { language } = useAppState();
+  const { user, profile } = useAuth();
   const tx = (en:string,my:string) => language === "my" ? my : en;
   const [data,setData]=useState<any>({counts:{},wallet:{},pickups:[],deliveries:[],notifications:[],identity:{},branch:{}});
   const [daily,setDaily]=useState<any>({summary:{},payment_channels:{},failure_reasons:[],rows:[],identity:{}});
   const [loading,setLoading]=useState(false);
-  const [settlements,setSettlements]=useState<any[]>([]);
-  const [signerNames,setSignerNames]=useState<Record<string,string>>({});
-  const [settlementBusy,setSettlementBusy]=useState("");
-  const [workspaceTab,setWorkspaceTab]=useState<"overview"|"tasks"|"messages"|"finance">("overview");
+  const [workspaceTab,setWorkspaceTab]=useState<"overview"|"tasks"|"messages"|"finance"|"settlement">("overview");
   const [taskFilter,setTaskFilter]=useState<"all"|"pickup"|"delivery">("all");
   const [taskQuery,setTaskQuery]=useState("");
   const [expandedTask,setExpandedTask]=useState("");
@@ -51,19 +51,16 @@ export default function Dashboard() {
   async function load(){
     setLoading(true);
     try {
-      const [portal,dailyResult,settlementResult]=await Promise.all([
+      const [portal,dailyResult]=await Promise.all([
         (supabase as any).rpc("be_rider_dashboard_snapshot"),
         (supabase as any).rpc("be_field_team_delivery_daily_dashboard_v172",{p_work_date:null}),
-        (supabase as any).rpc("be_finance_field_settlement_center_v1",{p_work_date:null}),
       ]);
       const failures = [
         { result: portal, fallback: tx("Unable to load Enterprise Portal status.", "Enterprise Portal အခြေအနေကို ဖွင့်၍မရပါ။") },
         { result: dailyResult, fallback: tx("Unable to load today's delivery summary.", "ယနေ့ ပို့ဆောင်မှုအနှစ်ချုပ်ကို ဖွင့်၍မရပါ။") },
-        { result: settlementResult, fallback: tx("Unable to load today's Finance settlement.", "ယနေ့ Finance Settlement ကို ဖွင့်၍မရပါ။") },
       ].filter(({ result }) => result.error || result.data?.ok === false);
       if(!portal.error && portal.data?.ok!==false) setData(portal.data||{});
       if(!dailyResult.error && dailyResult.data?.ok!==false) setDaily(dailyResult.data||{});
-      if(!settlementResult.error && settlementResult.data?.ok!==false) setSettlements(Array.isArray(settlementResult.data?.rows)?settlementResult.data.rows:[]);
       try {
         const {data:fieldData,error:fieldError}=await (supabase as any).rpc("be_field_team_mobile_snapshot_v187",{p_payload:{limit:250,notification_limit:60}});
         if(fieldError||fieldData?.ok===false)throw fieldError||new Error(fieldData?.error||"Field tasks unavailable");
@@ -79,7 +76,7 @@ export default function Dashboard() {
         setMessage(failures.map(({ result, fallback }) => result.error?.message || result.data?.error || result.data?.code || fallback).join(" · "));
       } else {
         riderFeedback("success");
-        setMessage(tx("Enterprise Portal and today's field settlement are synchronized.","Enterprise Portal နှင့် ယနေ့ Field Settlement အချက်အလက်များ ချိတ်ဆက်ပြီးပါပြီ။"));
+        setMessage(tx("Enterprise Portal status is synchronized.","Enterprise Portal အချက်အလက်များ ချိတ်ဆက်ပြီးပါပြီ။"));
       }
     } catch(error:any) {
       setMessage(error?.message || tx("Unable to synchronize Enterprise Portal. Please retry.", "Enterprise Portal နှင့် ချိတ်ဆက်၍မရပါ။ ထပ်မံကြိုးစားပါ။"));
@@ -88,31 +85,6 @@ export default function Dashboard() {
       setLoading(false);
     }
   }
-  async function signSettlement(row:any){
-    const signedName=(signerNames[row.wayplan_id]||"").trim();
-    if(!signedName){
-      setMessage(tx("Type your full name before signing the Finance settlement.","Finance Settlement လက်မှတ်ထိုးမီ သင့်အမည်အပြည့်အစုံ ရိုက်ထည့်ပါ။"));
-      return;
-    }
-    setSettlementBusy(row.wayplan_id);
-    const {data,error}=await (supabase as any).rpc("be_finance_field_settlement_sign_v1",{
-      p_work_date:daily.work_date||null,
-      p_wayplan_id:row.wayplan_id,
-      p_signed_name:signedName,
-      p_note:"Field-team end-of-day electronic signature",
-    });
-    if(error || data?.ok===false){
-      setMessage(error?.message || data?.code || "Settlement signature failed.");
-    } else {
-      setMessage(tx(
-        row.wayplan_id+": electronic settlement signature recorded. Finance will clear after all assigned persons sign and collections reconcile.",
-        row.wayplan_id+": အီလက်ထရွန်နစ် Settlement လက်မှတ် မှတ်တမ်းတင်ပြီးပါပြီ။ သက်ဆိုင်သူအားလုံး လက်မှတ်ထိုးပြီး ငွေစာရင်းညီပါက Finance မှ Cleared ပြုလုပ်ပါမည်။"
-      ));
-      await load();
-    }
-    setSettlementBusy("");
-  }
-
   useEffect(()=>{load();},[]);
 
   const counts=data.counts||{};
@@ -180,6 +152,7 @@ export default function Dashboard() {
             </div>
             <div className="flex flex-col items-end gap-2">
               <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold"><Clock3 className="mr-1 inline h-4 w-4"/>{tx("Today's work","ယနေ့လုပ်ငန်း")}</span>
+              <button type="button" onClick={()=>setWorkspaceTab("settlement")} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-300 px-3 text-xs font-black text-slate-950"><WalletCards className="h-4 w-4"/>{tx("Sign Financial Settlement","ငွေစာရင်း လက်မှတ်ထိုးရန်")}</button>
               <button type="button" onClick={load} disabled={loading} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading?"animate-spin":""}`}/>{tx("Sync Enterprise","Enterprise နှင့် Sync")}</button>
             </div>
           </div>
@@ -203,6 +176,7 @@ export default function Dashboard() {
             ["overview",tx("Overview","အကျဉ်းချုပ်"),Package],
             ["tasks",tx("My tasks","တာဝန်များ"),ClipboardList],
             ["messages",tx("Notifications","အသိပေးချက်"),Bell],
+            ["settlement",tx("Financial Settlement","စာရင်းရှင်းတမ်း"),WalletCards],
             ["finance",tx("Finance & reports","ငွေစာရင်း"),WalletCards],
           ] as const).map(([key,label,Icon])=><button type="button" role="tab" aria-selected={workspaceTab===key} key={key} onClick={()=>setWorkspaceTab(key)} className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 text-xs font-semibold ${workspaceTab===key?"bg-[#10213d] text-white":"text-slate-600 hover:bg-slate-100"}`}><Icon className="h-4 w-4"/>{label}{key==="messages"&&unreadNotices.length>0?<span className="rounded-full bg-amber-300 px-1.5 text-[10px] text-slate-950">{unreadNotices.length}</span>:null}</button>)}
         </nav>
@@ -247,7 +221,10 @@ export default function Dashboard() {
           <div className="mt-4 space-y-3">{fieldNotices.map((n:any,i:number)=><article key={n.id||i} className={`rounded-xl border p-4 ${n.is_read||n.read_at?"border-slate-200 bg-slate-50":"border-blue-200 bg-blue-50/50"}`}><h3 className="font-bold">{n.title||tx("Notification","အသိပေးစာ")}</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{n.message||n.body||"-"}</p><p className="mt-2 text-xs text-slate-400">{shortDate(n.created_at)}</p>{!(n.is_read||n.read_at)&&n.id&&<button type="button" onClick={()=>void markNoticeRead(n)} disabled={noticeBusy===String(n.id)} className="mt-2 min-h-10 rounded-lg border border-blue-200 bg-white px-3 text-xs font-bold text-blue-700">{tx("Mark as read","ဖတ်ပြီးဟု သတ်မှတ်ရန်")}</button>}</article>)}{!fieldNotices.length&&<p className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">{tx("No messages at the moment.","စာများ မရှိသေးပါ။")}</p>}</div>
         </section>}
 
+        {workspaceTab==="settlement" && <FieldSettlementPanel key={user?.id} client={supabase} role={profile?.role || fieldIdentity.role} language={language} />}
+
         {workspaceTab==="finance"&&<>
+          <button type="button" onClick={()=>setWorkspaceTab("settlement")} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white"><WalletCards className="h-4 w-4"/>{tx("Sign Financial Settlement","ငွေစာရင်း လက်မှတ်ထိုးရန်")}</button>
         <FinishAssignmentsButton onFinished={load} />
 
         <section>
@@ -354,37 +331,7 @@ export default function Dashboard() {
         </section>
 
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div>
-            <h2 className="text-xl font-black text-slate-950">{tx("End-of-Day Financial Settlement","နေ့ကုန် ဘဏ္ဍာရေး စာရင်းရှင်းတမ်း")}</h2>
-            <p className="mt-1 text-sm font-semibold text-slate-500">{tx(
-              "Each assigned Rider / Driver / Helper signs electronically. Finance can mark the route CLEARED only after every required signature and collection reconciliation are complete.",
-              "တာဝန်ကျ Rider / Driver / Helper တစ်ဦးချင်းစီ အီလက်ထရွန်နစ်လက်မှတ်ထိုးရပါမည်။ လိုအပ်သော လက်မှတ်အားလုံးနှင့် ငွေစာရင်းညှိနှိုင်းမှု ပြည့်စုံပြီးမှ Finance မှ CLEARED ပြုလုပ်နိုင်ပါသည်။"
-            )}</p>
-          </div>
-          <div className="mt-4 space-y-3">
-            {settlements.map((r:any)=>(
-              <div key={r.id||r.wayplan_id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <div className="grid gap-3 md:grid-cols-4">
-                  <div><p className="text-xs font-black text-slate-500">WAYPLAN / VEHICLE</p><p className="font-black text-slate-950">{r.wayplan_id}</p><p className="text-xs font-bold text-blue-700">{r.vehicle_code||r.vehicle_name||"-"}</p></div>
-                  <div><p className="text-xs font-black text-slate-500">WAYS</p><p className="font-black">{r.total_ways} total · {r.delivered_ways} success · {r.failed_ways} failed · {r.remaining_ways} left</p></div>
-                  <div><p className="text-xs font-black text-slate-500">{tx("COLLECTION","ငွေကောက်ခံမှု")}</p><p className="font-black">{money(r.actual_collected)}</p><p className="text-xs font-bold text-slate-500">Cash {money(r.cash_collected)} · Digital {money(r.digital_collected)}</p></div>
-                  <div><p className="text-xs font-black text-slate-500">STATUS</p><span className={r.status==="CLEARED"?"inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800":"inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800"}>{r.status}</span></div>
-                </div>
-                <div className="mt-3 text-xs font-bold text-slate-500">
-                  Signatures: Finance {r.signature_status?.finance?"✓":"—"} · Rider {r.signature_status?.rider?"✓":"—"} · Driver {r.signature_status?.driver?"✓":"—"} · Helper {r.signature_status?.helper?"✓":"—"}
-                </div>
-                {r.status!=="CLEARED" && (
-                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                    <input value={signerNames[r.wayplan_id]||""} onChange={(e)=>setSignerNames({...signerNames,[r.wayplan_id]:e.target.value})} placeholder={tx("Your full name for electronic signature","အီလက်ထရွန်နစ်လက်မှတ်အတွက် အမည်အပြည့်အစုံ")} className="h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3 font-bold" />
-                    <button disabled={settlementBusy===r.wayplan_id} onClick={()=>void signSettlement(r)} className="h-11 rounded-xl bg-blue-700 px-5 font-black text-white disabled:opacity-50">{settlementBusy===r.wayplan_id?tx("Signing...","လက်မှတ်ထိုးနေသည်..."):tx("Electronic Sign","အီလက်ထရွန်နစ် လက်မှတ်ထိုးမည်")}</button>
-                  </div>
-                )}
-              </div>
-            ))}
-            {settlements.length===0 && <div className="rounded-2xl bg-slate-50 p-5 text-center font-bold text-slate-400">{tx("No Finance settlement is assigned to you for today.","ယနေ့ သင့်အတွက် Finance Settlement မရှိသေးပါ။")}</div>}
-          </div>
-        </section>
+
 
         </>}
       </div>
