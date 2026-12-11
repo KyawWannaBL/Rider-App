@@ -107,19 +107,21 @@ test('COD backend rejection retains evidence for retry on the same way', async (
   p.submit()(); await tick(); assert.equal(p.calls.length, 2);
   assert.equal(p.calls[1][1].proofDataUrl, 'data:image/png;base64,RECEIPT_A');
 });
-for (const transport of [false, true]) test(`dashboard preserves Finance ${transport ? 'transport' : 'application'} failure`, async () => {
+for (const transport of [false, true]) test(`dashboard preserves daily report ${transport ? 'transport' : 'application'} failure`, async () => {
   const feedback = [];
   const p = component('src/pages/Dashboard.tsx', {
     'react-router-dom': {},
     '../hooks/useAppState': { useAppState: () => ({ language: 'en' }) },
     '../lib/riderFeedback': { riderFeedback: kind => feedback.push(kind) },
     '../components/shared/FinishAssignmentsButton': {},
-    '../integrations/supabase/client': { supabase: { rpc: async name => name === 'be_finance_field_settlement_center_v1'
-      ? transport ? { error: { message: 'Finance unavailable' } } : { error: null, data: { ok: false, error: 'Finance unavailable' } }
+    '@/components/finance/FieldSettlementPanel': { default: 'FieldSettlementPanel' },
+    '@/contexts/AuthContext': { useAuth: () => ({ user: { id: 'field-user' }, profile: { role: 'helper' } }) },
+    '../integrations/supabase/client': { supabase: { rpc: async name => name === 'be_field_team_delivery_daily_dashboard_v172'
+      ? transport ? { error: { message: 'Daily report unavailable' } } : { error: null, data: { ok: false, error: 'Daily report unavailable' } }
       : { error: null, data: { ok: true } } } },
   });
   await p.mount();
-  assert.match(textOf(p.render()), /Finance unavailable/);
+  assert.match(textOf(p.render()), /Daily report unavailable/);
   assert.ok(!feedback.includes('success'));
 });
 
@@ -148,13 +150,15 @@ test('dashboard rejected network promise reports error and enables sync retry', 
     '../hooks/useAppState': { useAppState: () => ({ language: 'en' }) },
     '../lib/riderFeedback': { riderFeedback: kind => feedback.push(kind) },
     '../components/shared/FinishAssignmentsButton': {},
+    '@/components/finance/FieldSettlementPanel': { default: 'FieldSettlementPanel' },
+    '@/contexts/AuthContext': { useAuth: () => ({ user: { id: 'field-user' }, profile: { role: 'helper' } }) },
     '../integrations/supabase/client': { supabase: { rpc: async name => {
-      if (rejectNetwork && name === 'be_finance_field_settlement_center_v1') throw new Error('Network disconnected');
+      if (rejectNetwork && name === 'be_field_team_delivery_daily_dashboard_v172') throw new Error('Network disconnected');
       return { error: null, data: { ok: true } };
     } } },
   });
   await p.mount();
-  assert.match(textOf(p.render()), /field settlement are synchronized/);
+  assert.match(textOf(p.render()), /Enterprise Portal status is synchronized/);
   assert.equal(feedback.filter(kind => kind === 'success').length, 1);
   rejectNetwork = true;
   const sync = () => find(p.render(), n => n.type === 'button' && n.props.onClick?.name === 'load');
@@ -166,6 +170,26 @@ test('dashboard rejected network promise reports error and enables sync retry', 
   rejectNetwork = false;
   await sync().props.onClick();
   assert.equal(sync().props.disabled, false);
-  assert.match(textOf(p.render()), /field settlement are synchronized/);
+  assert.match(textOf(p.render()), /Enterprise Portal status is synchronized/);
   assert.equal(feedback.filter(kind => kind === 'success').length, 2);
+});
+
+test('dashboard opens Financial Settlement directly under the authenticated session', async () => {
+  const calls = [];
+  const client = { rpc: async name => { calls.push(name); return { data: { ok: true } }; } };
+  const dashboard = component('src/pages/Dashboard.tsx', {
+    'react-router-dom': {},
+    '../hooks/useAppState': { useAppState: () => ({ language: 'en' }) },
+    '../lib/riderFeedback': { riderFeedback() {} },
+    '../components/shared/FinishAssignmentsButton': {},
+    '@/components/finance/FieldSettlementPanel': { default: 'FieldSettlementPanel' },
+    '@/contexts/AuthContext': { useAuth: () => ({ user: { id: 'field-user' }, profile: { role: 'helper' } }) },
+    '../integrations/supabase/client': { supabase: client },
+  });
+  await dashboard.mount();
+  find(dashboard.render(), n => n.type === 'button' && textOf(n).trim() === 'Sign Financial Settlement').props.onClick();
+  const settlement = find(dashboard.render(), n => n.type === 'FieldSettlementPanel');
+  assert.equal(settlement.props.client, client);
+  assert.equal(settlement.props.role, 'helper');
+  assert.ok(!calls.includes('be_finance_field_settlement_sign_v1'));
 });
