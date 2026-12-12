@@ -1,0 +1,27 @@
+@media screen {
+  html { scroll-padding-top: calc(var(--rider-screen-cover, 0px) + 8px); }
+
+  [data-rider-screen-header] {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  [data-scroll-table-head] {
+    position: relative;
+    top: auto !important;
+    z-index: 4;
+    transform: translateY(var(--table-offset, 0px));
+    background: #f1f5f9;
+    box-shadow: 0 1px 0 #cbd5e1;
+  }
+
+  [data-scroll-table-head] > tr > th { top: auto !important; }
+  [data-scroll-table-region]:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+  @media (max-width: 1023px) {
+    html:has(.be-mobile-bottom-nav) {
+      scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+}

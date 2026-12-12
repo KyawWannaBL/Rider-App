@@ -14,7 +14,7 @@ import {
   Route,
   UserRound,
 } from "lucide-react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../integrations/supabase/client";
 import { useAppState } from "../hooks/useAppState";
 import { riderFeedback } from "../lib/riderFeedback";
@@ -36,6 +36,16 @@ const navItems = [
 const primaryNav=navItems.filter(item=>["/dashboard","/jobs","/route","/delivery","/cod-settlement"].includes(item.to));
 const secondaryNav=navItems.filter(item=>!primaryNav.includes(item));
 
+const otherScreens = [
+  { to: "/pickup-verification", en: "Pickup Verification", my: "ပစ္စည်းလက်ခံ စစ်ဆေးခြင်း" },
+  { to: "/branch-sync", en: "Branch Sync", my: "ဌာနခွဲ ချိတ်ဆက်မှု" },
+  { to: "/wallet", en: "Wallet", my: "ငွေစာရင်း" },
+  { to: "/availability", en: "Availability", my: "အလုပ်ဆင်းနိုင်မှု" },
+  { to: "/documents", en: "Documents", my: "စာရွက်စာတမ်း" },
+  { to: "/support", en: "Support", my: "အကူအညီ" },
+];
+
+
 function desktopNavClass({ isActive }: { isActive: boolean }) {
   return [
     "group inline-flex min-h-11 items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-black transition-all duration-200",
@@ -54,9 +64,12 @@ function mobileNavClass({ isActive }: { isActive: boolean }) {
 
 export function Layout() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { user } = useAuth();
   const { language, toggleLanguage } = useAppState();
   const tx = (en: string, my: string) => (language === "my" ? my : en);
+  const activeScreen = [...navItems, ...otherScreens].find(({ to }) => pathname === to || pathname.startsWith(to + "/"));
+  const screenTitle = activeScreen ? tx(activeScreen.en, activeScreen.my) : tx("Rider App", "Rider အက်ပ်");
   const [openNotifications, setOpenNotifications] = useState(false);
   const [openMore,setOpenMore]=useState(false);
   const [notifications, setNotifications] = useState<NotificationRow[]>([]);
@@ -143,8 +156,8 @@ export function Layout() {
   }, [user?.id]);
 
   return (
-    <div className="be-screen-shell min-h-[100dvh] bg-[var(--be-bg)] text-slate-950">
-      <header className="sticky top-0 z-40 border-b border-white/60 bg-white/90 px-3 py-2.5 shadow-[0_8px_30px_rgba(15,23,42,.06)] backdrop-blur-2xl sm:px-4 sm:py-3">
+    <div lang={language} className="be-screen-shell min-h-[100dvh] bg-[var(--be-bg)] text-slate-950">
+      <header data-rider-screen-header className="sticky top-0 z-40 border-b border-white/60 bg-white/90 px-3 py-2.5 shadow-[0_8px_30px_rgba(15,23,42,.06)] backdrop-blur-2xl sm:px-4 sm:py-3">
         <div className="mx-auto max-w-7xl">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
@@ -155,7 +168,7 @@ export function Layout() {
               <div className="min-w-0">
                 <p className="truncate text-[9px] font-black uppercase tracking-[0.20em] text-blue-700 sm:text-[10px] sm:tracking-[0.30em]">BRITIUM EXPRESS</p>
                 <div className="mt-0.5 flex items-center gap-2">
-                  <h1 className="truncate text-base font-black tracking-tight text-slate-950 sm:text-xl">{tx("Rider App", "Rider အက်ပ်")}</h1>
+                  <h1 className="truncate text-base font-black tracking-tight text-slate-950 sm:text-xl">{screenTitle}</h1>
                   <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-emerald-700 sm:inline-flex">
                     Live
                   </span>

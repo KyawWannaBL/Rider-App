@@ -145,13 +145,14 @@ export default function RiderAdminPage() {
     finally{setSending(false);}
   }
   async function logout(){await signOut();navigate("/login",{replace:true});}
-  return <div className="min-h-[100dvh] bg-[#f4f7fb] pb-14 text-slate-950">
-    <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+  return <div lang={language} className="min-h-[100dvh] bg-[#f4f7fb] pb-14 text-slate-950">
+    <header data-rider-screen-header className="border-b border-slate-200 bg-white">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-6 sm:py-3">
         <div className="flex items-center gap-3">
           <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#0c1832] font-black text-white">B</div>
           <div><p className="text-[10px] font-bold tracking-[0.25em] text-blue-700">BRITIUM EXPRESS</p>
-          <h1 className="text-lg font-bold">{tx("Rider Operations Control","Rider လုပ်ငန်း စီမံခန့်ခွဲမှု")}</h1></div>
+          <h1 className="text-lg font-bold">{tx("Rider Operations Control","Rider လုပ်ငန်း စီမံခန့်ခွဲမှု")}</h1>
+          {tabs.filter(item => item.key === tab).map(item => <p key={item.key} className="text-xs font-semibold text-slate-600">{tx(item.en,item.my)}</p>)}</div>
           <span className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-[10px] font-bold text-blue-800">{tx("ADMIN","စီမံခန့်ခွဲသူ")}</span>
         </div>
         <div className="flex items-center gap-2">
