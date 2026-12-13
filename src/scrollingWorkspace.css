@@ -5,6 +5,51 @@
     position: sticky;
     top: 0;
     z-index: 40;
+    background: #fff;
+    border-bottom-color: #dbe4ee;
+    box-shadow: 0 1px 2px #0f172a12;
+  }
+
+  body:has([data-rider-screen-header]) { padding-top: 0; }
+  body:has([data-rider-screen-header]) [data-rider-screen-header] {
+    padding-top: calc(.625rem + env(safe-area-inset-top, 0px));
+  }
+
+  [data-rider-screen-header] h1 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  [data-rider-screen-header] .be-icon-button {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* The More menu needs to open outside the desktop navigation strip. */
+  [data-rider-screen-header] .be-rider-desktop-nav {
+    overflow: visible;
+    flex-wrap: wrap;
+  }
+
+  .be-rider-notification-panel {
+    top: max(76px, calc(var(--rider-screen-cover, 0px) + 8px));
+    max-height: calc(100dvh - max(76px, calc(var(--rider-screen-cover, 0px) + 8px)) - env(safe-area-inset-bottom, 0px) - 8px);
+  }
+
+  .be-screen-shell :is(.overflow-auto, .overflow-x-auto, [data-scroll-table-region], .be-data-table-wrap):has(> table) {
+    max-width: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: #8495a9 transparent;
+    overscroll-behavior-x: contain;
+  }
+
+  .be-screen-shell :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
   }
 
   [data-scroll-table-head] {
@@ -20,6 +65,35 @@
   [data-scroll-table-region]:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
   @media (max-width: 1023px) {
+    .be-mobile-bottom-nav {
+      border-color: #dbe4ee;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 7px 22px #0f172a20;
+    }
+
+    .be-mobile-bottom-nav .be-mobile-nav-item {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 56px;
+      padding-inline: 2px;
+      text-align: center;
+      touch-action: manipulation;
+    }
+
+    .be-mobile-bottom-nav .be-mobile-nav-item > span:last-child {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .be-mobile-bottom-nav > .absolute {
+      width: min(20rem, 100%);
+      max-height: min(25rem, 55dvh);
+      overflow: auto;
+      overscroll-behavior-y: contain;
+    }
+
     html:has(.be-mobile-bottom-nav) {
       scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
     }
