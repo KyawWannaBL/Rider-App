@@ -2,7 +2,7 @@ name: Build Rider Android Release
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/field-settlement-dashboard]
     paths:
       - "src/**"
       - "index.html"
@@ -408,7 +408,7 @@ jobs:
             rider-release-sha256.txt
           retention-days: 30
       - name: Commit signed public APK
-        continue-on-error: true
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/field-settlement-dashboard'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -417,7 +417,7 @@ jobs:
             echo "Signed APK unchanged; no repository commit needed."
           else
             git commit -m "build: publish signed Rider Android release"
-            git push origin HEAD:main
+            git push origin "HEAD:${GITHUB_REF}"
           fi
 
 
