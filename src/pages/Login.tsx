@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -24,6 +25,9 @@ import { riderFeedback } from "../lib/riderFeedback";
 type View = "password" | "forgot" | "request";
 
 const SUPABASE_CONFIGURED = isSupabaseConfigured;
+// Web only: native OAuth requires a separately verified external-browser/deep-link flow.
+const GOOGLE_WEB_ENABLED = import.meta.env.VITE_RIDER_GOOGLE_SIGNIN === "true" &&
+  !Capacitor.isNativePlatform() && window.location.protocol === "https:";
 
 function getRememberedEmail() {
   return localStorage.getItem("britium.rider.remember.email") || "";
@@ -100,6 +104,27 @@ export default function Login() {
   function switchView(next: View) {
     clearMessages();
     setView(next);
+  }
+
+  async function loginWithGoogle() {
+    clearMessages();
+    if (!GOOGLE_WEB_ENABLED || !supabase) return;
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: new URL("/", window.location.origin).href,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (error) throw error;
+      // Existing AuthProvider and profile snapshot determine approval on return.
+    } catch (error: any) {
+      riderFeedback("error");
+      setErrorMsg(error?.message || t("Google sign-in failed.", "Google ဖြင့် ဝင်ရောက်၍ မရပါ။"));
+      setLoading(false);
+    }
   }
 
   async function loginWithPassword(event: React.FormEvent) {
@@ -371,6 +396,14 @@ export default function Login() {
                 >
                   {loading ? t("Authenticating…", "စစ်ဆေးနေသည်…") : t("Login", "အကောင့်ဝင်မည်")}
                 </button>
+                {GOOGLE_WEB_ENABLED && <>
+                  <button type="button" disabled={loading} onClick={loginWithGoogle} style={{ width: "100%", minHeight: 52, marginTop: 12, border: "1px solid #94a3b8", borderRadius: 12, background: "#ffffff", color: "#10213a", fontWeight: 800 }}>
+                    {t("Sign in with Google", "Google ဖြင့် ဝင်ရောက်ရန်")}
+                  </button>
+                  <p style={{ color: "#cbd5e1", fontSize: 12, lineHeight: 1.6 }}>
+                    {t("Use the Google account associated with your approved Rider account. Google sign-in does not grant Rider access.", "အတည်ပြုထားသော Rider အကောင့်နှင့် ဆက်စပ်သည့် Google အကောင့်ကို သုံးပါ။ Google ဖြင့် ဝင်ရောက်ခြင်းသည် Rider အသုံးပြုခွင့်ကို အလိုအလျောက် မပေးပါ။")}
+                  </p>
+                </>}
               </form>
             )}
 
