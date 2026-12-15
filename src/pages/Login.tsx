@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -17,7 +17,8 @@ import {
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
-import { supabase, isSupabaseConfigured } from "../integrations/supabase/client";
+import { Capacitor } from "@capacitor/core";
+import { supabase, isSupabaseConfigured, finishRiderGoogleSignIn, hasRiderGoogleReturn, startRiderGoogleSignIn } from "../integrations/supabase/client";
 import { useAppState } from "../hooks/useAppState";
 import { riderFeedback } from "../lib/riderFeedback";
 
@@ -56,6 +57,7 @@ export default function Login() {
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [logoFailed, setLogoFailed] = useState(false);
+  const googleReturnStarted = useRef(false);
   const [riderRelease, setRiderRelease] = useState({
     build: 95,
     version: "1.0.95",
@@ -100,6 +102,38 @@ export default function Login() {
   function switchView(next: View) {
     clearMessages();
     setView(next);
+  }
+
+
+  useEffect(() => {
+    if (Capacitor.isNativePlatform() || googleReturnStarted.current || !hasRiderGoogleReturn() || !supabase) return;
+    googleReturnStarted.current = true;
+    setLoading(true);
+    const auth = supabase.auth;
+    void (async () => {
+      try {
+        const session = await finishRiderGoogleSignIn();
+        const { error } = await auth.setSession(session);
+        if (error) throw error;
+        // The app's existing profile guard resolves approval and the landing screen.
+      } catch (failure) {
+        setErrorMsg(failure instanceof Error ? failure.message : t("Google sign-in failed.", "Google ဖြင့် ဝင်ရောက်၍ မရပါ။"));
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  async function loginWithGoogle() {
+    clearMessages();
+    setLoading(true);
+    try {
+      setRememberMe(remember);
+      await startRiderGoogleSignIn();
+    } catch (failure) {
+      setErrorMsg(failure instanceof Error ? failure.message : t("Google sign-in failed.", "Google ဖြင့် ဝင်ရောက်၍ မရပါ။"));
+      setLoading(false);
+    }
   }
 
   async function loginWithPassword(event: React.FormEvent) {
@@ -274,6 +308,12 @@ export default function Login() {
 
             {view === "password" && (
               <form onSubmit={loginWithPassword}>
+                {!Capacitor.isNativePlatform() && SUPABASE_CONFIGURED && (
+                  <button type="button" disabled={loading} onClick={() => void loginWithGoogle()}
+                    style={{ width: "100%", minHeight: 48, marginBottom: 14, borderRadius: 12, border: "1px solid #64748b", background: "#f8fafc", color: "#0f172a", fontWeight: 800 }}>
+                    {t("Sign in with Google", "Google ဖြင့် ဝင်ရောက်ရန်")}
+                  </button>
+                )}
                 <label style={{ display: "block", marginBottom: 16 }}>
                   <span style={{ display: "block", marginBottom: 7, color: "#cbd5e1", fontSize: 12, fontWeight: 800 }}>
                     {t("Rider Email", "Rider အီးမေးလ်")}
