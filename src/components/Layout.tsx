@@ -23,7 +23,7 @@ import { useAuth } from "../contexts/AuthContext";
 type NotificationRow = Record<string, any>;
 
 const navItems = [
-  { to: "/dashboard", en: "Dashboard", my: "ပင်မ", icon: Home },
+  { to: "/dashboard", en: "Home", my: "ပင်မ", icon: Home },
   { to: "/rider-portal", en: "Portal", my: "Portal", icon: UserRound },
   { to: "/jobs", en: "Pickup", my: "Pickup", icon: PackageCheck },
   { to: "/route", en: "Route", my: "လမ်းကြောင်း", icon: MapPinned },
@@ -46,20 +46,8 @@ const otherScreens = [
 ];
 
 
-function desktopNavClass({ isActive }: { isActive: boolean }) {
-  return [
-    "group inline-flex min-h-11 items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-black transition-all duration-200",
-    isActive
-      ? "bg-slate-950 text-white shadow-[0_12px_30px_rgba(15,23,42,.18)]"
-      : "text-slate-600 hover:bg-white hover:text-slate-950 hover:shadow-sm",
-  ].join(" ");
-}
-
 function mobileNavClass({ isActive }: { isActive: boolean }) {
-  return [
-    "be-mobile-nav-item relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-black transition-all duration-200",
-    isActive ? "text-blue-700" : "text-slate-500 active:bg-slate-100",
-  ].join(" ");
+  return "be-mobile-nav-item" + (isActive ? " be-nav-active" : "");
 }
 
 export function Layout() {
@@ -156,81 +144,19 @@ export function Layout() {
   }, [user?.id]);
 
   return (
-    <div lang={language} className="be-screen-shell min-h-[100dvh] bg-[var(--be-bg)] text-slate-950">
-      <header data-rider-screen-header className="sticky top-0 z-40 border-b border-white/60 bg-white/90 px-3 py-2.5 shadow-[0_8px_30px_rgba(15,23,42,.06)] backdrop-blur-2xl sm:px-4 sm:py-3">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[15px] bg-slate-950 text-white shadow-[0_12px_30px_rgba(15,23,42,.22)] v142-glow sm:h-12 sm:w-12 sm:rounded-[18px]">
-                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 via-cyan-400 to-amber-300" />
-                <span className="text-lg font-black tracking-tight sm:text-xl">B</span>
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-[9px] font-black uppercase tracking-[0.20em] text-blue-700 sm:text-[10px] sm:tracking-[0.30em]">BRITIUM EXPRESS</p>
-                <div className="mt-0.5 flex items-center gap-2">
-                  <h1 className="truncate text-base font-black tracking-tight text-slate-950 sm:text-xl">{screenTitle}</h1>
-                  <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-emerald-700 sm:inline-flex">
-                    Live
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={toggleLanguage}
-                className="be-icon-button v142-jelly"
-                aria-label={tx("Switch language", "ဘာသာစကားပြောင်းရန်")}
-                title={tx("Switch to Myanmar", "English သို့ပြောင်းရန်")}
-              >
-                <Globe2 className="h-5 w-5" />
-                <span className="hidden text-xs font-black sm:inline">{language === "my" ? "EN" : "မြန်မာ"}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setOpenNotifications((value) => !value);
-                  void loadNotifications();
-                }}
-                className="be-icon-button relative v142-jelly"
-                aria-label={tx("Notifications", "အသိပေးချက်များ")}
-              >
-                <Bell className="h-5 w-5" />
-                {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white ring-2 ring-white">
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={signOut}
-                className="be-icon-button v142-jelly text-rose-600 hover:border-rose-200 hover:bg-rose-50"
-                aria-label={tx("Sign Out", "အကောင့်မှထွက်ရန်")}
-              >
-                <LogOut className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
-          <nav aria-label={tx("Primary Rider navigation","Rider လုပ်ငန်းမီနူး")} className="be-rider-desktop-nav mt-3 hidden items-center gap-1 rounded-2xl bg-slate-100/80 p-1 lg:flex">
-            {primaryNav.map(({to,en,my,icon:Icon})=><NavLink key={to} to={to} className={desktopNavClass}><Icon className="h-4 w-4"/>{tx(en,my)}</NavLink>)}
-            <details className="group relative ml-auto">
-              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-4 text-sm font-bold text-slate-600 hover:bg-white"><Menu className="h-4 w-4"/>{tx("More","နောက်ထပ်")}</summary>
-              <div className="absolute right-0 top-full z-50 mt-2 grid w-56 gap-1 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-                {secondaryNav.map(({to,en,my,icon:Icon})=><NavLink key={to} to={to} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-slate-700 hover:bg-blue-50"><Icon className="h-4 w-4"/>{tx(en,my)}</NavLink>)}
-                {[
-                  ["/availability",tx("Availability","အလုပ်ဆင်းနိုင်မှု")],
-                  ["/documents",tx("Documents","စာရွက်စာတမ်း")],
-                  ["/support",tx("Support","အကူအညီ")]
-                ].map(([to,label])=><NavLink key={to} to={to} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-slate-700 hover:bg-blue-50">{label}</NavLink>)}
-              </div>
-            </details>
-          </nav>
+    <div lang={language} className="be-screen-shell be-rider-mobile-app" data-rider-mobile-app="true">
+      <header data-rider-screen-header className="be-rider-mobile-header">
+        <div className="be-rider-brand"><span className="be-rider-brandmark">B</span><div><p>BRITIUM EXPRESS</p><h1>{screenTitle}</h1></div></div>
+        <div className="be-rider-header-actions">
+          <button type="button" onClick={toggleLanguage} aria-label={tx("Switch language","ဘာသာစကားပြောင်းရန်")}><Globe2 size={18}/><span>{language==="my"?"EN":"မြန်မာ"}</span></button>
+          <button type="button" onClick={()=>{setOpenMore(false);setOpenNotifications(value=>!value);void loadNotifications()}} aria-label={tx("Notifications","အသိပေးချက်များ")} aria-expanded={openNotifications}><Bell size={20}/>{unreadCount>0&&<span className="be-rider-unread">{unreadCount>99?"99+":unreadCount}</span>}</button>
+          <button type="button" data-rider-tools-toggle aria-label={tx("Tools menu","လုပ်ငန်းမီနူး")} aria-controls="rider-tools-menu" aria-expanded={openMore} onClick={()=>{setOpenNotifications(false);setOpenMore(value=>!value)}}><Menu size={20}/></button>
         </div>
+        <button type="button" data-rider-logout className="be-rider-logout" onClick={signOut} aria-label={tx("Sign Out","အကောင့်မှထွက်ရန်")}><LogOut size={17}/><span>{tx("Log out","ထွက်ရန်")}</span></button>
+        {openMore&&<nav id="rider-tools-menu" aria-label={tx("All Rider tools","လုပ်ငန်းမီနူး")} className="be-rider-tools-menu">
+          {secondaryNav.map(({to,en,my,icon:Icon})=><NavLink key={to} to={to} onClick={()=>setOpenMore(false)}><Icon size={20}/>{tx(en,my)}</NavLink>)}
+          {otherScreens.map(({to,en,my})=><NavLink key={to} to={to} onClick={()=>setOpenMore(false)}>{tx(en,my)}</NavLink>)}
+        </nav>}
       </header>
 
       {openNotifications && (
@@ -305,23 +231,9 @@ export function Layout() {
         </section>
       )}
 
-      <main className="pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0">
-        <Outlet />
-      </main>
-
-      <nav aria-label={tx("Mobile Rider navigation","Rider မီနူး")} className="be-mobile-bottom-nav fixed z-40 rounded-[24px] border border-white/70 bg-white/95 p-1.5 shadow-[0_22px_60px_rgba(15,23,42,.20)] backdrop-blur-2xl lg:hidden">
-        {openMore&&<div className="absolute bottom-full right-0 mb-3 grid w-64 gap-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-          {secondaryNav.map(({to,en,my,icon:Icon})=><NavLink key={to} to={to} onClick={()=>setOpenMore(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-blue-50"><Icon className="h-4 w-4"/>{tx(en,my)}</NavLink>)}
-          {[["/availability",tx("Availability","အလုပ်ဆင်းနိုင်မှု")],["/documents",tx("Documents","စာရွက်စာတမ်း")],["/support",tx("Support","အကူအညီ")]].map(([to,label])=><NavLink key={to} to={to} onClick={()=>setOpenMore(false)} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-blue-50">{label}</NavLink>)}
-        </div>}
-        <div className="flex items-stretch gap-0.5 px-0.5">
-          {primaryNav.map(({to,en,my,icon:Icon})=><NavLink key={to} to={to} onClick={()=>setOpenMore(false)} className={mobileNavClass}>{({isActive})=><>
-            {isActive&&<span className="absolute inset-x-2 top-0 h-0.5 rounded-full bg-blue-600"/>}
-            <span className={`grid h-8 w-8 place-items-center rounded-xl ${isActive?"bg-blue-50":""}`}><Icon className="h-[18px] w-[18px]"/></span>
-            <span className="max-w-[64px] truncate">{tx(en,my)}</span>
-          </>}</NavLink>)}
-          <button type="button" aria-expanded={openMore} onClick={()=>setOpenMore(value=>!value)} className="be-mobile-nav-item relative flex min-w-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-bold text-slate-600"><Menu className="h-[18px] w-[18px]"/>{tx("More","နောက်ထပ်")}</button>
-        </div>
+      <main className="be-rider-app-main"><Outlet /></main>
+      <nav aria-label={tx("Mobile Rider navigation","Rider မီနူး")} className="be-mobile-bottom-nav be-rider-fixed-nav">
+        {primaryNav.map(({to,en,my,icon:Icon})=><NavLink key={to} to={to} onClick={()=>{setOpenMore(false);setOpenNotifications(false);window.scrollTo(0,0)}} className={mobileNavClass}><Icon size={21}/><span>{tx(en,my)}</span></NavLink>)}
       </nav>
     </div>
   );
