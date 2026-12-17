@@ -138,34 +138,29 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="v142-portal-bg min-h-screen p-4 sm:p-6">
-      <div className="mx-auto max-w-7xl space-y-5">
+    <div className="v142-portal-bg be-rider-home">
+      <div className="be-rider-home-content space-y-4">
 
-        <section aria-labelledby="shift-title" className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#08162d] via-[#10213d] to-[#103a55] p-5 text-white shadow-[0_14px_35px_rgba(12,27,51,.16)] sm:p-7">
-          <div className="pointer-events-none absolute right-0 top-0 h-full w-1/2 opacity-10" style={{backgroundImage:"linear-gradient(90deg,white 1px,transparent 1px),linear-gradient(white 1px,transparent 1px)",backgroundSize:"35px 35px"}}/>
-          <div className="relative flex flex-wrap items-start justify-between gap-4">
-            <div className="max-w-2xl">
-              <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] text-cyan-300"><span className="h-1.5 w-1.5 rounded-full bg-cyan-400"/>{tx("LIVE SHIFT · BRITIUM EXPRESS","ယနေ့တာဝန် · BRITIUM EXPRESS")}</p>
-              <h1 id="shift-title" className="mt-5 text-2xl font-bold sm:text-3xl">{tx("Welcome to your shift","မင်္ဂလာပါ၊ ယနေ့တာဝန်များ")}</h1>
-              <p className="mt-2 text-sm leading-6 text-slate-300">{tx("See your assigned tasks, messages and settlements. Select a card to review the details.","တာဝန်များ၊ အသိပေးချက်များနှင့် ငွေစာရင်းများကို ကြည့်ရှုပါ။")}</p>
-              <p className="mt-3 text-xs font-semibold text-slate-300">{fieldIdentity.display_name||fieldIdentity.worker_code||tx("Field team","လုပ်ငန်းခွင်")} · {fieldIdentity.branch_code||tx("No branch assigned","ဌာနခွဲမရှိ")} · {daily.work_date||tx("Today","ယနေ့")}</p>
-            </div>
-            <div className="flex flex-col items-end gap-2">
-              <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold"><Clock3 className="mr-1 inline h-4 w-4"/>{tx("Today's work","ယနေ့လုပ်ငန်း")}</span>
-              <button type="button" onClick={()=>setWorkspaceTab("settlement")} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-300 px-3 text-xs font-black text-slate-950"><WalletCards className="h-4 w-4"/>{tx("Sign Financial Settlement","ငွေစာရင်း လက်မှတ်ထိုးရန်")}</button>
-              <button type="button" onClick={load} disabled={loading} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading?"animate-spin":""}`}/>{tx("Sync Enterprise","Enterprise နှင့် Sync")}</button>
-            </div>
-          </div>
-          <div className="relative mt-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-            {([
-              ["all",tx("Assigned tasks","တာဝန်များ"),activeJobs.length,ClipboardList],
-              ["pickup",tx("Pickups","ပစ္စည်းယူ"),pickupJobs.length,Package],
-              ["delivery",tx("Deliveries","ပို့ဆောင်"),deliveryJobs.length,Truck],
-              ["messages",tx("Unread notices","မဖတ်ရသေးသောစာ"),unreadNotices.length,Bell]
-            ] as const).map(([kind,label,value,Icon])=><button type="button" key={kind} onClick={()=>{if(kind==="messages"){setWorkspaceTab("messages")}else{setWorkspaceTab("tasks");setTaskFilter(kind==="all"?"all":kind)}}} className="group min-h-28 rounded-2xl border border-white/10 bg-white/[.07] p-4 text-left transition hover:border-cyan-300/40 hover:bg-white/[.13]"><div className="flex items-center justify-between"><Icon className="h-5 w-5 text-cyan-300"/><ArrowRight className="h-4 w-4 text-cyan-300/70"/></div><p className="mt-3 text-3xl font-bold tabular-nums">{value}</p><p className="mt-1 text-xs font-medium text-slate-300">{label}</p></button>)}
-          </div>
+        <section aria-labelledby="shift-title" className="be-rider-shift">
+          <div className="be-rider-section-line"><span className="be-rider-eyebrow"><Clock3 size={16}/>{daily.work_date||tx("Today","ယနေ့")}</span><button type="button" onClick={load} disabled={loading} className="be-rider-sync"><RefreshCw size={18} className={loading?"animate-spin":""}/>{tx("Sync","Sync")}</button></div>
+          <h1 id="shift-title">{tx("Welcome","မင်္ဂလာပါ")}, {fieldIdentity.display_name||fieldIdentity.worker_code||tx("Field team","လုပ်ငန်းခွင်")}</h1>
+          <p className="be-rider-muted">{fieldIdentity.worker_code||""} {fieldIdentity.branch_code?" · "+fieldIdentity.branch_code:""}</p>
+          <div className="be-rider-shift-actions"><Link to="/jobs"><Package size={19}/>{tx("My pickups","ပစ္စည်းယူရန်")}</Link><Link to="/delivery"><Truck size={19}/>{tx("My deliveries","ပို့ဆောင်ရန်")}</Link></div>
         </section>
-
+        <section aria-label={tx("Today's tasks","ယနေ့လုပ်ငန်း")} className="be-rider-home-metrics">
+          {([
+            ["all",tx("Assigned tasks","တာဝန်များ"),activeJobs.length,ClipboardList],
+            ["pickup",tx("Pickups","ပစ္စည်းယူ"),pickupJobs.length,Package],
+            ["delivery",tx("Deliveries","ပို့ဆောင်"),deliveryJobs.length,Truck],
+            ["messages",tx("Unread notices","မဖတ်ရသေးသောစာ"),unreadNotices.length,Bell]
+          ] as const).map(([kind,label,value,Icon])=><button type="button" key={kind} onClick={()=>{if(kind==="messages"){setWorkspaceTab("messages")}else{setWorkspaceTab("tasks");setTaskFilter(kind==="all"?"all":kind)}}}><Icon size={21}/><strong>{value}</strong><span>{label}</span></button>)}
+        </section>
+        <section className="be-rider-quick-tools"><h2>{tx("Quick tools","အမြန်လုပ်ငန်းများ")}</h2><div>
+          <Link to="/pickup-verification"><Package size={22}/>{tx("Verify pickup","ပစ္စည်းစစ်ရန်")}</Link>
+          <Link to="/route"><MapPin size={22}/>{tx("My route","လမ်းကြောင်း")}</Link>
+          <Link to="/cod-settlement"><WalletCards size={22}/>{tx("COD","COD")}</Link>
+          <button type="button" onClick={()=>setWorkspaceTab("settlement")}><WalletCards size={22}/>{tx("Sign settlement","စာရင်းလက်မှတ်")}</button>
+        </div></section>
         <section role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white px-4 py-3">
           <div className="flex min-w-0 items-start gap-3"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"/><div><h2 className="text-sm font-bold text-amber-950">{tx("Enterprise connection & dispatch status","Enterprise ချိတ်ဆက်မှု အခြေအနေ")}</h2><p className="mt-1 break-words text-xs leading-5 text-amber-900">{message}</p></div></div>
           <button type="button" onClick={load} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0d1d36] px-3 text-xs font-semibold text-white disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading?"animate-spin":""}`}/>{tx("Retry sync","ထပ်မံစစ်ဆေး")}</button>
