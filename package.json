@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "VITE_ENABLE_ROUTE_MESSAGING=true vite",
-    "build": "npm run typecheck && npm run test:rider-regressions && npm run test:pickup-photo-state && npm run verify:rider-notification-feedback && npm run verify:rider-pickup-save-state-v135 && npm run verify:rider-auth-recovery-v132 && npm run verify:preferred-rider-modern-delivery-v51 && npm run verify:ui-css && npm run verify:enterprise-integration && npm run verify:rider-admin-security && vite build",
+    "build": "npm run typecheck && node scripts/verify-mobile-layout.cjs --shell-only && npm run test:rider-regressions && npm run test:pickup-photo-state && npm run verify:rider-notification-feedback && npm run verify:rider-pickup-save-state-v135 && npm run verify:rider-auth-recovery-v132 && npm run verify:preferred-rider-modern-delivery-v51 && npm run verify:ui-css && npm run verify:enterprise-integration && npm run verify:rider-admin-security && vite build",
     "build:dev": "VITE_ENABLE_ROUTE_MESSAGING=true vite build --mode development --sourcemap",
     "build:map": "VITE_ENABLE_ROUTE_MESSAGING=true vite build --sourcemap",
     "lint": "eslint .",
