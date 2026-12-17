@@ -7,7 +7,7 @@ import { installGlobalRiderNotificationFeedback } from './lib/riderFeedback'
 
 // Bump whenever the live Rider flow changes so old SW/CacheStorage bundles
 // cannot silently reintroduce a fixed UI. Does not clear login or payment drafts.
-const UI_CACHE_VERSION = 'rider-ui-v20261213-sticky-screen-headers';
+const UI_CACHE_VERSION = 'rider-ui-v20261218-mobile-first';
 
 async function clearLegacyUiCaches() {
   try {
