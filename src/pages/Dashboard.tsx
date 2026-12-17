@@ -159,7 +159,7 @@ export default function Dashboard() {
           <Link to="/pickup-verification"><Package size={22}/>{tx("Verify pickup","ပစ္စည်းစစ်ရန်")}</Link>
           <Link to="/route"><MapPin size={22}/>{tx("My route","လမ်းကြောင်း")}</Link>
           <Link to="/cod-settlement"><WalletCards size={22}/>{tx("COD","COD")}</Link>
-          <button type="button" onClick={()=>setWorkspaceTab("settlement")}><WalletCards size={22}/>{tx("Sign settlement","စာရင်းလက်မှတ်")}</button>
+          <button type="button" onClick={()=>setWorkspaceTab("settlement")}><WalletCards size={22}/>{tx("Sign Financial Settlement","ငွေစာရင်း လက်မှတ်ထိုးရန်")}</button>
         </div></section>
         <section role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white px-4 py-3">
           <div className="flex min-w-0 items-start gap-3"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"/><div><h2 className="text-sm font-bold text-amber-950">{tx("Enterprise connection & dispatch status","Enterprise ချိတ်ဆက်မှု အခြေအနေ")}</h2><p className="mt-1 break-words text-xs leading-5 text-amber-900">{message}</p></div></div>
