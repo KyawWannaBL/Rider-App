@@ -634,7 +634,7 @@ html:has(.be-rider-mobile-app), body:has(.be-rider-mobile-app){background:#0b152
 .be-rider-mobile-app{--be-bg:#0b1528;--be-surface:#12213d;--be-border:#1e335a;width:min(100%,560px);max-width:100%!important;min-height:100dvh;margin:0 auto;background:#0b1528!important;color:#f8fafc;overflow:visible!important;box-shadow:0 0 48px #0005;font-family:Inter,system-ui,sans-serif}
 .be-rider-mobile-header{position:sticky!important;top:0;z-index:45;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand controls logout";align-items:center;gap:8px;padding:9px 12px;background:#0b1528!important;border-bottom:1px solid #1e335a;color:#fff}
 .be-rider-brand{grid-area:brand;display:flex;align-items:center;min-width:0;gap:8px}
-.be-rider-brandmark{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid #f5b014;border-radius:11px;background:#12213d;color:#f5b014;font-weight:900;font-size:22px}
+.be-rider-brandmark{display:block;width:38px;height:38px;flex:none;object-fit:contain;background:transparent!important;border:0;border-radius:0}
 .be-rider-brand>div{min-width:0}.be-rider-brand p{font-size:10px;font-weight:900;letter-spacing:.08em;color:#f5b014;margin:0}.be-rider-brand h1{font-size:16px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;margin:0;color:#fff}
 .be-rider-header-actions{grid-area:controls;display:flex;align-items:center;gap:5px}
 .be-rider-header-actions button,.be-rider-logout{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;padding:5px 7px;border-radius:10px;border:1px solid #1e335a;background:#12213d;color:#f8fafc;font-size:11px;font-weight:700}
